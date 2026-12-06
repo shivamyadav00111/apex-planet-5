@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TechVault Capstone E-Commerce Store - Optimized Web Application">
+  <title>TechVault Capstone | Final Project</title>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+    :root{--bg:#070b19;--card:rgba(30,41,59,0.65);--border:rgba(255,255,255,0.1);--cyan:#38bdf8;--purple:#8b5cf6;--text:#f8fafc;--muted:#94a3b8}
+    body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.5}
+    .glow{position:fixed;width:360px;height:360px;border-radius:50%;filter:blur(120px);z-index:-1;opacity:.4;pointer-events:none}
+    .g1{top:-90px;left:-90px;background:#0ea5e9}.g2{bottom:-90px;right:-90px;background:#8b5cf6}
+    
+    /* Header */
+    header{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:1rem 6%;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+    .brand{font-size:1.4rem;font-weight:800;background:linear-gradient(90deg,var(--cyan),#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .cart-trigger{background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.4);color:var(--cyan);padding:.55rem 1.1rem;border-radius:30px;font-weight:600;font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;transition:.2s}
+    .cart-trigger:hover{background:var(--cyan);color:#070b19}
+
+    /* Hero Banner */
+    .hero{max-width:1200px;margin:2rem auto 1.5rem;padding:2.2rem 6%;background:linear-gradient(135deg,rgba(14,165,233,.15),rgba(139,92,246,.15));border:1px solid var(--border);border-radius:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}
+    .hero h1{font-size:clamp(1.6rem,3vw,2.3rem);margin-bottom:.4rem}
+    .hero p{color:var(--muted);max-width:540px;font-size:.95rem}
+    .perf-badges{display:flex;gap:.6rem;flex-wrap:wrap}
+    .p-badge{background:rgba(15,23,42,.8);border:1px solid var(--border);padding:.4rem .8rem;border-radius:8px;font-size:.78rem;color:#34d399;font-weight:600}
+
+    /* Controls */
+    .controls{max-width:1200px;margin:0 auto 2rem;padding:0 6%;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.9rem}
+    input,select{width:100%;padding:.75rem 1rem;border-radius:10px;border:1px solid var(--border);background:rgba(15,23,42,.9);color:var(--text);font-size:.9rem;outline:none}
+    input:focus,select:focus{border-color:var(--cyan)}
+
+    /* Product Grid */
+    .grid{max-width:1200px;margin:0 auto 4rem;padding:0 6%;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+    .card{background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:16px;padding:1.4rem;display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s,border-color .25s}
+    .card:hover{transform:translateY(-5px);border-color:rgba(56,189,248,.5)}
+    .thumb{height:110px;border-radius:12px;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;border:1px solid rgba(255,255,255,.05)}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;font-size:.78rem}
+    .cat{background:rgba(168,85,247,.16);color:#c084fc;padding:.2rem .65rem;border-radius:20px;font-weight:600}
+    .rat{color:#fbbf24;font-weight:600}
+    .card h3{font-size:1.1rem;margin-bottom:.35rem}
+    .card p{color:var(--muted);font-size:.84rem;margin-bottom:1.1rem}
+    .card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:.9rem;border-top:1px solid var(--border)}
+    .price{font-size:1.2rem;font-weight:700;color:var(--cyan)}
+    .btn{background:linear-gradient(90deg,#0ea5e9,var(--purple));color:#fff;border:none;padding:.55rem 1rem;border-radius:8px;font-weight:600;font-size:.84rem;cursor:pointer;transition:opacity .2s}
+    .btn:hover{opacity:.9}
+
+    /* Slide-Out Cart Drawer */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:none}
+    .overlay.open{display:block}
+    .drawer{position:fixed;top:0;right:-400px;width:100%;max-width:380px;height:100vh;background:#0f172a;border-left:1px solid var(--border);z-index:100;padding:1.5rem;display:flex;flex-direction:column;transition:right .3s ease}
+    .drawer.open{right:0}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+    .close-btn{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer}
+    .cart-items{flex:1;overflow-y:auto;margin:1rem 0;display:flex;flex-direction:column;gap:.8rem}
+    .c-item{background:rgba(30,41,59,.7);padding:.8rem;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+    .c-info h4{font-size:.9rem}.c-info span{font-size:.82rem;color:var(--cyan)}
+    .qty-box{display:flex;align-items:center;gap:.4rem}
+    .q-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:#1e293b;color:#fff;cursor:pointer}
+    .drawer-foot{border-top:1px solid var(--border);padding-top:1rem}
+    .total-row{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;margin-bottom:1rem}
+    .checkout-btn{width:100%;padding:.85rem;font-size:.95rem}
+
+    /* Checkout Modal */
+    .modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.75)}
+    .modal.open{display:flex}
+    .modal-box{background:#0f172a;border:1px solid var(--border);border-radius:16px;padding:1.8rem;width:100%;max-width:420px}
+    .modal-box h2{margin-bottom:1rem;font-size:1.3rem}
+    .modal-box form{display:flex;flex-direction:column;gap:.9rem}
+
+    footer{text-align:center;padding:1.8rem;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem}
+    @media(max-width:600px){.hero{margin:1rem 4%;padding:1.5rem}}
+  </style>
+</head>
+<body>
+  <div class="glow g1"></div><div class="glow g2"></div>
+
+  <header>
+    <div class="brand">TechVault Pro</div>
+    <button class="cart-trigger" onclick="toggleCart()">Cart (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Next-Gen Developer &amp; Security Gear</h1>
+      <p>Full-stack Capstone Web Application engineered with zero external HTTP dependencies, instant DOM filtering, and persistent LocalStorage cart.</p>
+    </div>
+    <div class="perf-badges">
+      <span class="p-badge">0 External Requests</span>
+      <span class="p-badge">Mobile Responsive</span>
+      <span class="p-badge">Cross-Browser Ready</span>
+    </div>
+  </section>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search products..." oninput="renderProducts()">
+    <select id="cat" onchange="renderProducts()">
+      <option value="All">All Categories</option>
+      <option value="Hardware">Hardware</option>
+      <option value="Accessories">Accessories</option>
+      <option value="Security">Cybersecurity</option>
+    </select>
+    <select id="price" onchange="renderProducts()">
+      <option value="All">All Budgets</option>
+      <option value="2000">Under ₹2,000</option>
+      <option value="6000">Under ₹6,000</option>
+      <option value="12000">Under ₹12,000</option>
+    </select>
+    <select id="sort" onchange="renderProducts()">
+      <option value="default">Sort: Featured</option>
+      <option value="rating">Highest Rated</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+    </select>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <!-- Cart Drawer -->
+  <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <h3>Your Shopping Cart</h3>
+      <button class="close-btn" onclick="toggleCart()">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="total-row"><span>Total:</span><span id="cartTotal">₹0</span></div>
+      <button class="btn checkout-btn" onclick="openCheckout()">Proceed to Checkout &rarr;</button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <h2>Quick Checkout</h2>
+      <form id="orderForm">
+        <input type="text" id="custName" placeholder="Full Name" required>
+        <input type="email" placeholder="Email Address" required>
+        <input type="text" placeholder="Delivery City" required>
+        <button type="submit" class="btn">Place Order</button>
+        <button type="button" class="q-btn" style="width:100%;height:36px" onclick="closeCheckout()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>Built by Shivam Yadav • ApexPlanet Internship Final Capstone (Task 5)</footer>
+
+  <script>
+    const catalog = [
+      { id: 1, name: "Mechanical Keychron K2", cat: "Accessories", price: 5499, rating: 4.9, desc: "Wireless tactile mechanical keyboard for fast coding.", icon: "M4 6h16v12H4z M7 10h2v2H7z M11 10h2v2h-2z M15 10h2v2h-2z M8 14h8v2H8z" },
+      { id: 2, name: "YubiKey 5C NFC Security Key", cat: "Security", price: 4299, rating: 4.8, desc: "Hardware 2FA key protecting GitHub, SSH & cloud accounts.", icon: "M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V7z" },
+      { id: 3, name: "27-Inch 144Hz IPS Monitor", cat: "Hardware", price: 11499, rating: 4.9, desc: "Ultra-sharp Full HD display with eye-care blue light filter.", icon: "M3 4h18v12H3z M8 20h8 M12 16v4" },
+      { id: 4, name: "1TB NVMe Portable SSD", cat: "Hardware", price: 7499, rating: 4.7, desc: "1050MB/s read speed for running VMs and Parrot OS backups.", icon: "M5 4h14v16H5z M9 8h6 M9 12h6" },
+      { id: 5, name: "Wi-Fi Pentesting Adapter", cat: "Security", price: 1899, rating: 4.6, desc: "Dual-band USB adapter supporting monitor mode & packet injection.", icon: "M12 20h.01 M8.5 16.5a5 5 0 0 1 7 0 M5 13a10 10 0 0 1 14 0 M1.5 9.5a15 15 0 0 1 21 0" },
+      { id: 6, name: "Ergonomic Wireless Mouse", cat: "Accessories", price: 1299, rating: 4.5, desc: "Silent clicks with adjustable DPI and USB-C fast charging.", icon: "M12 2a6 6 0 0 0-6 6v8a6 6 0 0 0 12 0V8a6 6 0 0 0-6-6zm0 4v4" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('vaultCart')) || [];
+
+    function renderProducts() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const cat = document.getElementById('cat').value;
+      const maxP = document.getElementById('price').value;
+      const sort = document.getElementById('sort').value;
+
+      let list = catalog.filter(p =>
+        (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)) &&
+        (cat === 'All' || p.cat === cat) &&
+        (maxP === 'All' || p.price <= Number(maxP))
+      );
+
+      if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      if (sort === 'low') list.sort((a, b) => a.price - b.price);
+      if (sort === 'high') list.sort((a, b) => b.price - a.price);
+
+      const grid = document.getElementById('grid');
+      if (!list.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem">No matching products found.</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <article class="card">
+          <div>
+            <div class="thumb">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p.icon}"/></svg>
+            </div>
+            <div class="meta">
+              <span class="cat">${p.cat}</span>
+              <span class="rat">★ ${p.rating}</span>
+            </div>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div class="card-foot">
+            <span class="price">₹${p.price.toLocaleString('en-IN')}</span>
+            <button class="btn" onclick="addToCart(${p.id})">+ Add to Cart</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty++;
+      else {
+        const prod = catalog.find(p => p.id === id);
+        cart.push({ ...prod, qty: 1 });
+      }
+      updateCart();
+      if (!document.getElementById('drawer').classList.contains('open')) toggleCart();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(i => i.id === id);
+      if (idx > -1) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        updateCart();
+      }
+    }
+
+    function updateCart() {
+      localStorage.setItem('vaultCart', JSON.stringify(cart));
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('cartTotal').textContent = '₹' + total.toLocaleString('en-IN');
+
+      const box = document.getElementById('cartItems');
+      box.innerHTML = cart.length ? cart.map(i => `
+        <div class="c-item">
+          <div class="c-info">
+            <h4>${i.name}</h4>
+            <span>₹${(i.price * i.qty).toLocaleString('en-IN')}</span>
+          </div>
+          <div class="qty-box">
+            <button class="q-btn" onclick="changeQty(${i.id},-1)">-</button>
+            <span>${i.qty}</span>
+            <button class="q-btn" onclick="changeQty(${i.id},1)">+</button>
+          </div>
+        </div>
+      `).join('') : `<p style="color:var(--muted);text-align:center;margin-top:2rem">Your cart is empty.</p>`;
+    }
+
+    function toggleCart() {
+      document.getElementById('drawer').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+
+    function openCheckout() {
+      if (!cart.length) return alert("Please add at least one product to cart first!");
+      toggleCart();
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeCheckout() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('custName').value;
+      alert(`Order Confirmed, ${name}! Thank you for shopping with TechVault Pro.`);
+      cart = [];
+      updateCart();
+      closeCheckout();
+      e.target.reset();
+    });
+
+    renderProducts();
+    updateCart();
+  </script>
+</body>
+</html>
